@@ -126,13 +126,8 @@
     .btn.outline:hover { box-shadow: 0 12px 24px -16px var(--glow); }
     .btn:focus-visible { outline: 3px solid #14b3a3; outline-offset: 3px; }
 
-    .toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px);
-      background: var(--grad); color: #fff; font-weight: 500;
-      border-radius: 999px; box-shadow: 0 10px 22px -12px var(--glow); padding: 10px 20px;
-      opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
-    }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .btn.outline.done { color: #fff; background: var(--grad) border-box; }
 
     footer { margin-top: 36px; text-align: center; color: var(--muted); font-size: .8rem; }
 
@@ -371,7 +366,7 @@
   <footer dir="ltr">© <span id="year"></span> Ehab Arkan</footer>
 </main>
 
-<div class="toast" id="toast" role="status" aria-live="polite">Email copied ✓</div>
+<div class="sr-only" id="announce" role="status" aria-live="polite"></div>
 
 <script>
   const I18N = {
@@ -409,15 +404,23 @@
   if (saved === "ar") setLang("ar");
 
   document.getElementById("year").textContent = new Date().getFullYear();
-  const toast = document.getElementById("toast");
+  const announce = document.getElementById("announce");
   document.querySelectorAll("[data-copy]").forEach(btn => {
+    const label = btn.querySelector(".label");
+    let timer;
     btn.addEventListener("click", async () => {
       const value = btn.dataset.copy;
       try { await navigator.clipboard.writeText(value); }
       catch { window.location.href = "mailto:" + value; return; }
-      toast.textContent = I18N[current].copied;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 1800);
+      label.textContent = I18N[current].copied;
+      announce.textContent = I18N[current].copied;
+      btn.classList.add("done");
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        btn.classList.remove("done");
+        label.textContent = I18N[current].email;
+        announce.textContent = "";
+      }, 2000);
     });
   });
 </script>
